@@ -1,0 +1,149 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "parameters"
+
+dimensions      [0 1 -1 0 0 0 0];
+
+
+// initial field ------------------------------------------------------------
+internalField   uniform ($UInParameters 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform ($UInParameters 0 0);
+    }
+    outlet
+    {
+        type            inletOutlet;
+        value           uniform (0 0 0);
+        inletValue      uniform (0 0 0);
+    }
+    "(sys|sym|bottom|top|sides)"
+    {
+        type            slip;
+    }
+    ".*(wall).*"
+    {
+        type            noSlip;
+    }
+    "(wall|wallUUV|wallUUVFairing)"
+    {
+        type            noSlip;
+    }
+    "(wall)"
+    {
+        // jet flow at stern
+        type            fixedValue;
+        value           #codeStream
+        {
+            codeInclude
+            #{
+                #include "fvCFD.H"
+            #};
+            codeOptions
+            #{
+                -I$(LIB_SRC)/finiteVolume/lnInclude \
+                -I$(LIB_SRC)/meshTools/lnInclude
+            #};
+            codeLibs
+            #{
+                -lmeshTools \
+                -lfiniteVolume
+            #};
+            code
+            #{
+                const IOdictionary& d = static_cast<const IOdictionary&>(dict.parent().parent());
+                const fvMesh& mesh = refCast<const fvMesh>(d.db());
+                const label id = mesh.boundary().findPatchID("wall");
+                const fvPatch& patch = mesh.boundary()[id];
+                vectorField U(patch.size(), vector(0.0,0.0,0.0));
+
+                forAll(U,faceI)
+                {
+                    const scalar x = patch.Cf()[faceI][0];
+                    const scalar y = patch.Cf()[faceI][1];
+                    const scalar z = patch.Cf()[faceI][2];
+                    const scalar thetaX = 71.0;
+                    const scalar factor = 0.20;
+                    const scalar positionX = 0.868;
+                    const scalar U_ = factor*($UInParameters);
+                    const scalar Ux = U_*cos(thetaX/180.0*3.14159);
+                    const scalar Uy = 0.0;
+                    const scalar Uz = U_*sin(thetaX/180.0*3.14159);
+                    const label faceIGlobal = faceI + mesh.boundary()[id].start();
+                    label cnt0 = 0;
+                    label cnt1 = 0;
+                    label cnt2 = 0;
+                    label cnt3 = 0;
+                    for(label pointI = 0; pointI < mesh.faces()[faceIGlobal].size(); pointI++ )
+                    {
+                        const scalar pointX = mesh.points()[mesh.faces()[faceIGlobal][pointI]].x();
+                        const scalar pointY = mesh.points()[mesh.faces()[faceIGlobal][pointI]].y();
+                        const scalar pointZ = mesh.points()[mesh.faces()[faceIGlobal][pointI]].z();
+                        if (    ( (positionX*4.356-0.04*0.508/2.0) < pointX) && (pointX < (positionX*4.356+0.04*0.508/2.0))
+                             && ( (0.0            -0.04*0.508/2.0) < pointY) && (pointY < (0.0            +0.04*0.508/2.0))
+                             && (pointZ > 0.0) ) cnt0++;
+                        if (    ( (positionX*4.356-0.04*0.508/2.0) < pointX) && (pointX < (positionX*4.356+0.04*0.508/2.0))
+                             && ( (0.0            -0.04*0.508/2.0) < pointY) && (pointY < (0.0            +0.04*0.508/2.0))
+                             && (pointZ < 0.0) ) cnt1++;
+                        if (    ( (positionX*4.356-0.04*0.508/2.0) < pointX) && (pointX < (positionX*4.356+0.04*0.508/2.0))
+                             && ( (0.0            -0.04*0.508/2.0) < pointZ) && (pointZ < (0.0            +0.04*0.508/2.0))
+                             && (pointY > 0.0) ) cnt2++;
+                        if (    ( (positionX*4.356-0.04*0.508/2.0) < pointX) && (pointX < (positionX*4.356+0.04*0.508/2.0))
+                             && ( (0.0            -0.04*0.508/2.0) < pointZ) && (pointZ < (0.0            +0.04*0.508/2.0))
+                             && (pointY < 0.0) ) cnt3++;
+                    }
+                    if (cnt0!=0)
+                    {
+                        U[faceI] = vector(Ux,Uy,Uz);
+                    }
+                    if (cnt1!=0)
+                    {
+                        U[faceI] = vector(Ux,Uy,-Uz);
+                    }
+                    if (cnt2!=0)
+                    {
+                        U[faceI] = vector(Ux,Uz,Uy);
+                    }
+                    if (cnt3!=0)
+                    {
+                        U[faceI] = vector(Ux,-Uz,Uy);
+                    }
+                }
+                U.writeEntry("", os);
+            #};
+        };
+    }
+    "(top_wall|bottom_wall)"
+    {
+        type            fixedValue;
+        value           uniform ($UInParameters 0 0);
+    }
+    "(inlet_cyclic|outlet_cyclic|front_cyclic|back_cyclic)"
+    {
+        type            cyclic;
+    }
+    "empty"
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

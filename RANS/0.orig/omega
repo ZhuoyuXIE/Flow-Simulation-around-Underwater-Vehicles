@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2112                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      omega;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "parameters"
+
+dimensions      [0 0 -1 0 0 0 0];
+
+internalField   uniform $omegaInParameters;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           $internalField;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    "(sys|sym|bottom|top|sides)"
+    {
+        type            slip;
+    }
+    ".*(wall).*"
+    {
+        type            omegaWallFunction;
+        value           $internalField;  // nonuniform value calculated by code
+    }
+    "(wall|wallUUV|wallUUVFairing)"
+    {
+        type            omegaWallFunction;
+        value           $internalField;  // nonuniform value calculated by code
+    }
+    "(top_wall|bottom_wall)"
+    {
+        type            omegaWallFunction;
+        value           $internalField;  // nonuniform value calculated by code
+    }
+    "(inlet_cyclic|outlet_cyclic|front_cyclic|back_cyclic)"
+    {
+        type            cyclic;
+    }
+    "empty"
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //
