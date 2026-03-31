@@ -1,0 +1,7 @@
+// wall y+
+yPlus
+{
+    type            yPlus;
+    libs            (fieldFunctionObjects);
+    writeControl    writeTime;  //none always timeStep writeTime outputTime runTime adjustable adjustableRunTime clockTime cpuTime onEnd
+}

@@ -1,0 +1,19 @@
+forceCoeffs
+{
+    type            forceCoeffs;
+    libs            (forces);
+    writeControl    timeStep;
+    writeInterval   1;
+
+    patches         ("wall");
+    rho             rhoInf;      // Indicates incompressible
+    log             true;
+    rhoInf          1000.0;           // Required when rho = rhoInf
+    liftDir         (0 0 1);
+    dragDir         (1 0 0);
+    CofR            (2.0 0 0);  // Axle midpoint on ground
+    pitchAxis       (0 1 0);
+    magUInf         $UInParameters;
+    lRef            $LInParameters;        // Wheelbase length
+    Aref            1.0;        // Estimated
+}
