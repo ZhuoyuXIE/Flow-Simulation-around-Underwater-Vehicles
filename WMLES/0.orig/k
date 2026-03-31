@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2112                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      k;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "parameters"
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform  $kInParameters;
+
+boundaryField
+{
+    inlet  //入口
+    {
+        type            fixedValue;
+        value           $internalField;
+    }
+    outlet  //出口
+    {
+        type            zeroGradient;
+    }
+    "(sys|sym|bottom|top|sides)"
+    {
+        type            slip;
+    }
+    wall  //浮体
+    {
+        type            kqRWallFunction;  //This boundary condition provides a simple wrapper around the zero-gradient condition
+        value           $internalField;  // nonuniform value calculated by code
+    }
+}
+
+
+// ************************************************************************* //

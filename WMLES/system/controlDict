@@ -1,0 +1,73 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam ;
+
+// startFrom       startTime;
+startFrom       latestTime;
+
+startTime       0.0;
+
+stopAt          endTime;  //停止时刻
+
+endTime         100.0;  // 69.0
+
+deltaT          0.0005;  //时间步长
+
+writeControl    adjustableRunTime;
+writeInterval   0.2;
+
+
+purgeWrite      2;  //是否覆盖
+
+writeFormat     binary;
+// writeFormat     ascii;
+
+writePrecision  12;  //精度
+
+writeCompression off;  //不压缩储存
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;  //运行时可更改此文件
+
+adjustTimeStep  yes;  //自动步长
+
+maxCo           0.2;  //注意
+// maxAlphaCo      2.0;
+// maxDeltaT       1;
+
+#include "../0.orig/parameters"
+
+libs (
+    "libturbulenceModelsUSER.so"
+     );
+
+
+functions
+{
+    #include "FunctionObjects/residuals"
+    #include "FunctionObjects/forces"
+    #include "FunctionObjects/wallShearStress"
+    #include "FunctionObjects/Q"
+    #include "FunctionObjects/fieldAverage"  // depend on wallShearStress
+    #include "FunctionObjects/wallPressure"
+    #include "FunctionObjects/pointVelocity"
+}
+
+// ************************************************************************* //

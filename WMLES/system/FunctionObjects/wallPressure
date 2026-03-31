@@ -1,0 +1,22 @@
+// probe on patch
+patchProbes
+{
+    type            patchProbes;
+  	libs            (sampling);
+    writeControl    timeStep;
+    writeInterval   1;
+    timeStart       0.0;
+    patches         ("wall");
+    probeLocations
+    (
+        (0.6534     0.0     0.2401)  // 0.15  0 wall
+        (2.1305     0.0     0.2540)  // 0.489 0 wall
+        (3.8115     0.0     0.1499)  // 0.875 0 wall
+        (3.9378     0.0     0.1058)  // 0.904 0 wall
+        (4.0380     0.0     0.0729)  // 0.927 0 wall
+        (4.1643     0.0     0.0402)  // 0.956 0 wall
+        (4.2602     0.0     0.0298)  // 0.978 0 wall
+     );
+    fields          (p);
+}
+

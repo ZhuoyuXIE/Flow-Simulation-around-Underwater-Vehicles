@@ -1,0 +1,8 @@
+residuals
+{
+    type            solverInfo;
+    libs            (utilityFunctionObjects);
+    fields          (".*");
+    writeControl    timeStep;
+    writeInterval   1;
+}

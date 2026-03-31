@@ -1,0 +1,98 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "parameters"
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform ($UInParameters 0 0);
+// internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet  //入口
+    {
+        type            fixedValue;
+        value           uniform ($UInParameters 0 0);
+    }
+    outlet  //出口
+    {
+        type            inletOutlet;
+        value           uniform (0 0 0);
+        inletValue      uniform (0 0 0);
+    }
+    "(sys|sym|bottom|top|sides)"
+    {
+        type            slip;
+    }
+    wall  //浮体
+    {
+        type            fixedValue;
+        value           #codeStream
+        {
+            codeInclude
+            #{
+                #include "fvCFD.H"
+            #};
+            codeOptions
+            #{
+                -I$(LIB_SRC)/finiteVolume/lnInclude \
+                -I$(LIB_SRC)/meshTools/lnInclude
+            #};
+            codeLibs
+            #{
+                -lmeshTools \
+                -lfiniteVolume
+            #};
+            code
+            #{
+                const IOdictionary& d = static_cast<const IOdictionary&>(dict.parent().parent());
+                const fvMesh& mesh = refCast<const fvMesh>(d.db());
+                const label id = mesh.boundary().findPatchID("wall");
+                const fvPatch& patch = mesh.boundary()[id];
+                vectorField U(patch.size(), vector(0.0,0.0,0.0));
+
+                forAll(U,faceI)
+                {
+                    const scalar x = patch.Cf()[faceI][0];
+                    const scalar y = patch.Cf()[faceI][1];
+                    const scalar z = patch.Cf()[faceI][2];
+                    const scalar thetaX = atan(0.145385);
+                    const scalar U_ = 0.06*($UInParameters);
+                    const scalar Ux = -U_*sin(thetaX);
+                    const scalar Uy =  U_*cos(thetaX) * (y/sqrt(y*y+z*z));
+                    const scalar Uz =  U_*cos(thetaX) * (z/sqrt(y*y+z*z));
+                    const label faceIGlobal = faceI + mesh.boundary()[id].start();
+                    label cnt0 = 0;
+                    label cnt1 = 0;
+                    for(label pointI = 0; pointI < mesh.faces()[faceIGlobal].size(); pointI++ )
+                    {
+                        const scalar pointX = mesh.points()[mesh.faces()[faceIGlobal][pointI]].x();
+                        if ( (0.731*0.508 < pointX) && (pointX < 0.75*0.508) ) cnt0++;
+                    }
+                    if (cnt0!=0)
+                    {
+                        U[faceI] = vector(Ux,Uy,Uz);
+                    }
+                }
+                U.writeEntry("", os);
+            #};
+        };
+
+    }
+}
+
+// ************************************************************************* //

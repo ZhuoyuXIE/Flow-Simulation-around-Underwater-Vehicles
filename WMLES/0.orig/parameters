@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2206                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       IOobject;
+    object      parameters;
+}
+ReInParameters                       1.2E+6;
+nuInParameters                       1.0E-6;
+LInParameters                        4.356;
+UInParameters                        #calc "$ReInParameters*$nuInParameters/$LInParameters";
+turbulenceIntensityInParameters      0.01;
+kInParameters                        #calc "1.5*($turbulenceIntensityInParameters*$UInParameters)*($turbulenceIntensityInParameters*$UInParameters)";
+eddyViscosityRatioInParameters       8.0;
+omegaInParameters                    #calc "$kInParameters/($eddyViscosityRatioInParameters*$nuInParameters)";
+
+
+hvCoefficientInParameters            0.1;
+startPositionXInParameters           0.3801;
+minWallModelHeightInParameters       0.01;
+
+// ************************************************************************* //

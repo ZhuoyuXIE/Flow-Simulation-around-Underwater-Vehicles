@@ -1,0 +1,28 @@
+Q
+{
+    type                Q;
+    libs                (fieldFunctionObjects);
+    writeControl        writeTime;
+}
+
+QContour
+{
+    type                surfaces;
+    libs                (sampling);
+    writeControl        timeStep;
+    writeInterval       $movieWriteInterval;
+    interpolationScheme cellPoint;
+    surfaceFormat       vtk;
+    fields              (U p);
+    surfaces
+    {
+        QContour
+        {
+            type            isoSurface;
+            isoField        Q;
+            isoValue        0.3;  // 1.0*(0.2755/0.508)^2.0
+            interpolate     true;
+            triangulate     false;
+        }
+    }
+}

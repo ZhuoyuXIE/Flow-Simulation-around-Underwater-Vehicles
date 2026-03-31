@@ -1,0 +1,54 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2112                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      nut;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "parameters"
+
+dimensions      [0 2 -1 0 0 0 0];
+
+internalField   uniform 0.0;
+
+boundaryField
+{
+    inlet  //入口
+    {
+        type            calculated;
+        value           $internalField;
+    }
+    outlet  //出口
+    {
+        type            calculated;
+        value           $internalField;
+    }
+    "(sys|sym|bottom|top|sides)"
+    {
+        type            calculated;
+        value           $internalField;
+    }
+    wall  //浮体
+    {
+        type            nutUSpaldingHVariableIIWallFunction;
+        value               uniform 1e-8;
+        inletVelocity       $UInParameters;
+        inletNu             $nuInParameters;
+        hvCoefficient       $hvCoefficientInParameters;
+        startPositionX      $startPositionXInParameters;
+        minWallModelHeight  $minWallModelHeightInParameters;
+    }
+
+}
+
+
+// ************************************************************************* //

@@ -1,0 +1,27 @@
+//壁面切应力
+wallShearStress
+{
+    type            wallShearStress;
+    libs            (fieldFunctionObjects);
+    patches         ("wall");
+    writeControl    writeTime;
+}
+
+// wallShearStressDIY
+// {
+//     type            wallShearStressDIY;
+//     libs            (fieldFunctionObjects_USER);
+//     patches         ("wall");
+//     writeControl    writeTime;
+//     // writeControl    timeStep;
+//     // writeInterval   1;
+// }
+// wallNutDIY
+// {
+//     type            wallNutDIY;
+//     libs            (fieldFunctionObjects_USER);
+//     patches         ("wall");
+//     writeControl    writeTime;
+//     // writeControl    timeStep;
+//     // writeInterval   1;
+// }
